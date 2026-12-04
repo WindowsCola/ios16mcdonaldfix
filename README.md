@@ -16,25 +16,3 @@ For iOS 16.7 - iOS 16.7.16
 
 Using Sideloadly to sideload the ipa with computer. You will have to refresh the app every 7 days 
 
-# How the "Update Required" screen is avoided
-
-The force-update guard (`ServiceRepositoryImpl#requiresForceUpdate` inside
-`Payload/GMALite.app/Frameworks/MultiplatformLibrary.framework`) compares the
-**numeric build number (`CFBundleVersion`)** of the installed app against the
-`minAppVersion` value delivered by Firebase Remote Config at runtime. It does
-**not** compare the marketing version (`CFBundleShortVersionString`).
-
-That is why editing only `CFBundleShortVersionString` is not enough, and why the
-build number must stay above whatever minimum the server currently serves:
-
-- `CFBundleShortVersionString` = `3.55.1` (current App Store version, used for
-  display and for the "optional update" prompt against the App Store version).
-- `CFBundleVersion` = `999999` (deliberately far above any real server minimum,
-  so the local force-update check always passes).
-- The same two values are also set in
-  `Payload/GMALite.app/PlugIns/MDSCLiveTrackingExtension.appex/Info.plist` so the
-  app and its extension stay consistent.
-
-When Apple releases a newer version, update `CFBundleShortVersionString` in both
-Info.plists; the build number can stay at `999999`.
-
